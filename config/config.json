@@ -1,0 +1,87 @@
+{
+  "applications": [
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "type": "web",
+      "url": "https://www.youtube.com",
+      "browser": "edge",
+      "mode": "app",
+      "icon": "icons/youtube.png",
+      "enabled": true
+    },
+    {
+      "id": "netflix",
+      "name": "Netflix",
+      "type": "streaming",
+      "url": "https://www.netflix.com",
+      "browser": "edge",
+      "mode": "kiosk",
+      "icon": "icons/netflix.png",
+      "enabled": true
+    },
+    {
+      "id": "crunchyroll",
+      "name": "Crunchyroll",
+      "type": "streaming",
+      "url": "https://www.crunchyroll.com",
+      "browser": "edge",
+      "mode": "kiosk",
+      "icon": "icons/crunchyroll.png",
+      "enabled": true
+    },
+    {
+      "id": "primevideo",
+      "name": "Prime Video",
+      "type": "streaming",
+      "url": "https://www.primevideo.com",
+      "browser": "edge",
+      "mode": "kiosk",
+      "icon": "icons/primevideo.png",
+      "enabled": false
+    },
+    {
+      "id": "disneyplus",
+      "name": "Disney+",
+      "type": "streaming",
+      "url": "https://www.disneyplus.com",
+      "browser": "edge",
+      "mode": "kiosk",
+      "icon": "icons/disneyplus.png",
+      "enabled": false
+    }
+  ],
+  "settings": {
+    "server": {
+      "host": "0.0.0.0",
+      "port": 8000,
+      "allowed_origins": ["http://localhost:5173", "http://localhost:8000"]
+    },
+    "edge": {
+      "path": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+      "user_data_dir": "C:\\nexus-tv\\edge-profile"
+    },
+    "hotkey": {
+      "modifiers": ["ctrl", "alt"],
+      "key": "home"
+    },
+    "pairing": {
+      "pin_ttl_seconds": 120,
+      "max_attempts": 5,
+      "lockout_seconds": 300
+    },
+    "mpv": {
+      "path": "mpv",
+      "ipc_pipe": "\\\\.\\pipe\\nexus-mpv",
+      "hwdec": "auto-safe"
+    },
+    "jellyfin": {
+      "url": "http://localhost:8096",
+      "api_key_env": "JELLYFIN_API_KEY"
+    },
+    "ui": {
+      "resolution": [1920, 1080],
+      "safe_area_percent": 5
+    }
+  }
+}

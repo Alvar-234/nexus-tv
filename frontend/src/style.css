@@ -1,0 +1,62 @@
+/* Diseño para ver a 2–3 m (sección 9): zona segura del 5 %, cuerpo ≥ 24 px,
+   títulos ≥ 36 px, foco por escala + borde + brillo y animaciones solo con
+   transform y opacity. */
+
+:root {
+  color-scheme: dark;
+  --bg: #0b0d12;
+  --surface: #171b24;
+  --surface-2: #232938;
+  --text: #eef1f6;
+  --muted: #9aa3b5;
+  --accent: #4f8cff;
+  --focus-ring: #ffffff;
+  --error: #ff6b6b;
+
+  --safe-x: 5vw; /* 96 px a 1920 */
+  --safe-y: 5vh; /* 54 px a 1080 */
+
+  --fs-body: 24px;
+  --fs-title: 40px;
+  --fs-small: 20px;
+
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: var(--fs-body);
+  line-height: 1.4;
+  background: var(--bg);
+  color: var(--text);
+}
+
+* { box-sizing: border-box; }
+
+html, body, #app { margin: 0; height: 100%; overflow: hidden; cursor: none; }
+
+h1 { font-size: var(--fs-title); margin: 0 0 24px; font-weight: 600; }
+h2 { font-size: 32px; margin: 0 0 16px; font-weight: 600; }
+p { margin: 0; }
+
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; }
+
+/* Foco visible: nunca solo por color. */
+[data-focusable] {
+  outline: none;
+  transition: transform 150ms ease-out, opacity 150ms ease-out;
+}
+[data-focusable]:focus {
+  transform: scale(1.08);
+  box-shadow: 0 0 0 4px var(--focus-ring), 0 12px 40px rgba(0, 0, 0, 0.6);
+  filter: brightness(1.15);
+  z-index: 1;
+}
+
+.muted { color: var(--muted); }
+.error { color: var(--error); }
+
+.row {
+  display: flex;
+  gap: 32px;
+  padding: 16px 8px 24px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.row::-webkit-scrollbar { display: none; }

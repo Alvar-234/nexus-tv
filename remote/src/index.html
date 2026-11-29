@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <meta name="theme-color" content="#0b0d12" />
+    <title>NEXUS TV · Control</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <strong>NEXUS TV</strong>
+      <span id="conn" class="conn off" aria-live="polite">Desconectado</span>
+    </header>
+
+    <!-- Vinculación: PIN de 6 dígitos que muestra el televisor -->
+    <section id="pair" hidden>
+      <h1>Vincular celular</h1>
+      <p>Escribe el PIN que aparece en el televisor.</p>
+      <form id="pair-form">
+        <input id="pin" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" required />
+        <button type="submit">Vincular</button>
+      </form>
+      <p id="pair-error" class="error" role="alert"></p>
+    </section>
+
+    <!-- Control remoto -->
+    <main id="remote" hidden>
+      <p class="now">App activa: <span id="active-app">—</span></p>
+
+      <div class="dpad">
+        <button data-action="up" class="up" aria-label="Arriba">▲</button>
+        <button data-action="left" class="left" aria-label="Izquierda">◀</button>
+        <button data-action="select" class="ok" aria-label="Seleccionar">OK</button>
+        <button data-action="right" class="right" aria-label="Derecha">▶</button>
+        <button data-action="down" class="down" aria-label="Abajo">▼</button>
+      </div>
+
+      <div class="row">
+        <button data-action="back">Atrás</button>
+        <button data-action="home">Inicio</button>
+      </div>
+      <div class="row">
+        <button data-action="vol_down" aria-label="Bajar volumen">Vol −</button>
+        <button data-action="play_pause" aria-label="Reproducir o pausar">⏯</button>
+        <button data-action="vol_up" aria-label="Subir volumen">Vol +</button>
+      </div>
+
+      <button id="unpair" class="link">Desvincular este celular</button>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

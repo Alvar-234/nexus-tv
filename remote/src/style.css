@@ -1,0 +1,87 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b0d12;
+  --surface: #171b24;
+  --surface-2: #232938;
+  --text: #eef1f6;
+  --muted: #8a93a6;
+  --accent: #4f8cff;
+  --ok: #3ccf91;
+  --error: #ff6b6b;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
+  user-select: none;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 4px;
+}
+
+.conn { font-size: 14px; padding: 4px 10px; border-radius: 999px; background: var(--surface); }
+.conn.on { color: var(--ok); }
+.conn.off { color: var(--error); }
+
+section, main { display: flex; flex-direction: column; gap: 20px; align-items: center; flex: 1; }
+[hidden] { display: none !important; }
+
+h1 { margin: 24px 0 0; font-size: 24px; }
+p { color: var(--muted); margin: 0; text-align: center; }
+
+form { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 320px; }
+
+input {
+  font-size: 36px;
+  letter-spacing: 12px;
+  text-align: center;
+  padding: 16px;
+  border-radius: 16px;
+  border: 2px solid var(--surface-2);
+  background: var(--surface);
+  color: var(--text);
+}
+
+button {
+  font: inherit;
+  font-size: 20px;
+  color: var(--text);
+  background: var(--surface);
+  border: 0;
+  border-radius: 18px;
+  padding: 18px;
+  touch-action: manipulation;
+}
+button:active { background: var(--surface-2); transform: scale(0.97); }
+form button { background: var(--accent); }
+
+.now span { color: var(--text); }
+
+.dpad {
+  display: grid;
+  grid-template: repeat(3, 84px) / repeat(3, 84px);
+  gap: 10px;
+  margin-top: 8px;
+}
+.dpad .up { grid-area: 1 / 2; }
+.dpad .left { grid-area: 2 / 1; }
+.dpad .ok { grid-area: 2 / 2; background: var(--accent); font-weight: 700; border-radius: 50%; }
+.dpad .right { grid-area: 2 / 3; }
+.dpad .down { grid-area: 3 / 2; }
+
+.row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; width: 100%; max-width: 360px; }
+
+.link { background: none; color: var(--muted); font-size: 14px; margin-top: auto; }
+.error { color: var(--error); min-height: 1.2em; }

@@ -1,0 +1,50 @@
+"""Estado, entrada normalizada, retorno al launcher y configuración."""
+
+from __future__ import annotations
+
+import logging
+
+from fastapi import APIRouter, Depends
+
+from ...core import Services
+from ...models import Action
+from ...models.schemas import InputRequest
+from ...services.pairing_service import Session
+from ..deps import get_services, require_token
+
+router = APIRouter(prefix="/api", tags=["system"])
+remote_log = logging.getLogger("nexus.remote")
+
+
+@router.get("/status", dependencies=[Depends(require_token)])
+def get_status(services: Services = Depends(get_services)) -> dict:
+    return services.status()
+
+
+@router.post("/system/home")
+async def go_home(
+    services: Services = Depends(get_services),
+    session: Session | None = Depends(require_token),
+) -> dict:
+    await services.input.handle(Action.HOME)
+    remote_log.info("home desde %s", session.device_name if session else "local")
+    await services.ws.broadcast(services.status())
+    return {"ok": True}
+
+
+@router.post("/input")
+async def send_input(
+    body: InputRequest,
+    services: Services = Depends(get_services),
+    session: Session | None = Depends(require_token),
+) -> dict:
+    target = await services.input.handle(body.action)
+    remote_log.info("%s -> %s desde %s", body.action.value, target, session.device_name if session else "local")
+    return {"action": body.action.value, "target": target}
+
+
+@router.get("/settings", dependencies=[Depends(require_token)])
+def get_settings(services: Services = Depends(get_services)) -> dict:
+    s = services.config.settings
+    # No se expone la configuración interna (rutas de Edge, pipe de MPV...).
+    return {"hotkey": s.hotkey, "ui": s.ui, "pairing": s.pairing}
