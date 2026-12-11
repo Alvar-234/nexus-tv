@@ -33,6 +33,12 @@ nexus-tv/
 └── docs/       # Arquitectura y API
 ```
 
+## Uso rápido
+
+Doble clic en **`Iniciar NEXUS TV.cmd`** (en la raíz del proyecto). La primera vez prepara todo: crea el entorno de Python, instala dependencias y compila el launcher, y tarda unos minutos. Después solo recompila si cambió el código del launcher y abre NEXUS TV en Edge a pantalla completa. Para cerrarlo, doble clic en **`Detener NEXUS TV.cmd`**.
+
+Requisitos: Python 3.11+, Node.js 20+ y Microsoft Edge. Para tenerlo en el escritorio, crea un acceso directo a `Iniciar NEXUS TV.cmd`; para que arranque solo al encender, ejecuta `scripts\install-autostart.ps1`.
+
 ## Puesta en marcha (PowerShell)
 
 Requisitos: Python 3.11+, Node.js 20+, Microsoft Edge. MPV y Jellyfin no hacen falta hasta la v0.4.
