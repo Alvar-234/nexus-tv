@@ -55,7 +55,7 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .row {
   display: flex;
   gap: 32px;
-  padding: 16px 8px 24px;
+  padding: 16px 16px 24px;
   overflow-x: auto;
   scrollbar-width: none;
 }
