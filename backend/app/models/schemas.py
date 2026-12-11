@@ -4,16 +4,30 @@ from pydantic import BaseModel, Field
 
 from .actions import Action
 
+APP_ID_PATTERN = r"^[a-z0-9_-]{1,32}$"
+
 
 class Application(BaseModel):
-    id: str = Field(pattern=r"^[a-z0-9_-]+$")
+    """Entrada del registro (config.json). Solo se edita a mano, nunca por la API."""
+
+    id: str = Field(pattern=APP_ID_PATTERN)
     name: str
-    type: Literal["web", "streaming", "native"]
-    url: str
+    type: Literal["web", "streaming", "music", "native"]
+    url: str = Field(pattern=r"^https://")
     browser: Literal["edge"] = "edge"
-    mode: Literal["app", "kiosk", "external"] = "app"
-    icon: str | None = None
+    # El kiosco es solo para el launcher (decisión D3); las apps usan --app.
+    mode: Literal["app", "external"] = "app"
+    color: str | None = Field(default=None, pattern=r"^#[0-9a-fA-F]{6}$")
     enabled: bool = True
+
+
+class ApplicationPublic(BaseModel):
+    """Lo que ven los clientes: sin URL ni detalles de cómo se abre."""
+
+    id: str
+    name: str
+    type: str
+    color: str | None = None
 
 
 class Settings(BaseModel):
@@ -56,3 +70,4 @@ class SeekRequest(BaseModel):
 class VolumeRequest(BaseModel):
     level: int | None = Field(default=None, ge=0, le=100)
     delta: int | None = Field(default=None, ge=-100, le=100)
+    muted: bool | None = None

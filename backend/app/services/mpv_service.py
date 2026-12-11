@@ -1,4 +1,4 @@
-"""Control de MPV por IPC (named pipe en Windows). Se completa en la v0.4."""
+"""Control de MPV por IPC (named pipe en Windows). Se completa en la v0.3."""
 
 from __future__ import annotations
 
@@ -34,6 +34,7 @@ class MpvService:
             f"--hwdec={self._hwdec}",
             "--fullscreen",
             "--force-window=yes",
+            "--volume=100",  # el volumen es el del sistema (decisión D5)
             url,
         ]
         self._process = subprocess.Popen(cmd, shell=False)  # noqa: S603
@@ -55,20 +56,12 @@ class MpvService:
     def seek(self, seconds: float, relative: bool = True) -> None:
         self._command("seek", seconds, "relative" if relative else "absolute")
 
-    def set_volume(self, level: int) -> None:
-        self._command("set_property", "volume", level)
-
-    def add_volume(self, delta: int) -> None:
-        self._command("add", "volume", delta)
-
     async def handle_action(self, action: Action) -> None:
         mapping = {
             Action.PLAY_PAUSE: self.toggle_pause,
             Action.SELECT: self.toggle_pause,
             Action.LEFT: lambda: self.seek(-10),
             Action.RIGHT: lambda: self.seek(10),
-            Action.VOL_UP: lambda: self.add_volume(5),
-            Action.VOL_DOWN: lambda: self.add_volume(-5),
             Action.BACK: self.stop,
         }
         if fn := mapping.get(action):

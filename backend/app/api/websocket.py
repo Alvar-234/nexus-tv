@@ -11,7 +11,7 @@ from pydantic import ValidationError
 
 from ..core import Services
 from ..models.schemas import InputRequest
-from .deps import LOOPBACK
+from .deps import LOOPBACK, launcher_origin_ok
 
 router = APIRouter()
 remote_log = logging.getLogger("nexus.remote")
@@ -63,7 +63,9 @@ async def remote_ws(ws: WebSocket, token: str | None = None) -> None:
 @router.websocket("/ws/launcher")
 async def launcher_ws(ws: WebSocket) -> None:
     services: Services = ws.app.state.services
-    if ws.client is None or ws.client.host not in LOOPBACK:
+    origin = ws.headers.get("origin")
+    local = ws.client is not None and ws.client.host in LOOPBACK
+    if not local or origin is None or not launcher_origin_ok(origin, services):
         await ws.close(code=status.WS_1008_POLICY_VIOLATION)
         return
     await ws.accept()

@@ -1,10 +1,10 @@
 <script setup lang="ts">
-// Biblioteca de Jellyfin: se implementa en la v0.4 (GET /api/media + MediaCard).
+// Biblioteca de Jellyfin: se implementa en la v0.3 (GET /api/media + MediaCard).
 </script>
 
 <template>
   <section>
     <h1>Biblioteca</h1>
-    <p class="muted">Aquí aparecerán las películas y series de Jellyfin (v0.4).</p>
+    <p class="muted">Aquí aparecerán tus películas y series locales cuando se integre Jellyfin (v0.3).</p>
   </section>
 </template>

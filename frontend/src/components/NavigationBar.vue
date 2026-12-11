@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { Clapperboard, House, LayoutGrid, Settings } from 'lucide-vue-next'
+import { Clapperboard, House, LayoutGrid, Settings, Volume2, VolumeX } from 'lucide-vue-next'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
-defineProps<{ online: boolean }>()
+import type { Volume } from '../services/api'
+
+defineProps<{ online: boolean; volume: Volume | null }>()
 
 const links = [
   { to: '/', label: 'Inicio', icon: House },
@@ -34,6 +36,10 @@ onBeforeUnmount(() => clearInterval(timer))
       </RouterLink>
     </nav>
     <div class="meta">
+      <span v-if="volume" class="vol">
+        <component :is="volume.muted ? VolumeX : Volume2" :size="28" />
+        {{ volume.muted ? '' : volume.level }}
+      </span>
       <span class="dot" :class="{ on: online }" :title="online ? 'Backend conectado' : 'Backend desconectado'" />
       <span>{{ clock }}</span>
     </div>
@@ -59,6 +65,8 @@ nav { display: flex; gap: 16px; flex: 1; }
 }
 .link.router-link-exact-active { color: var(--text); background: var(--surface); }
 .meta { display: flex; align-items: center; gap: 16px; font-size: 28px; }
+
+.vol { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); }
 .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--error); }
 .dot.on { background: #3ccf91; }
 </style>

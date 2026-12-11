@@ -2,6 +2,9 @@
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { focusFirst } from '../modules/navigation/focusManager'
 import { api, type PairedSession, type PairingInfo } from '../services/api'
+import { useSystemStore } from '../stores/system'
+
+const system = useSystemStore()
 
 const pairing = ref<PairingInfo | null>(null)
 const remaining = ref(0)
@@ -80,6 +83,14 @@ onBeforeUnmount(() => clearInterval(timer))
         </div>
       </div>
     </div>
+
+    <h2 class="info-title">Control</h2>
+    <ul class="info">
+      <li>Volver al inicio desde cualquier app: <strong>Ctrl + Alt + H</strong>, View + Menu en el mando o Inicio en el celular.</li>
+      <li>Volumen: <strong>+</strong> y <strong>−</strong> en el teclado o el celular.</li>
+      <li v-if="system.status?.volume">Salida de audio: <strong>{{ system.status.volume.device }}</strong></li>
+      <li>En Android, instala la app NEXUS TV y vincúlala con el mismo código QR.</li>
+    </ul>
   </section>
 </template>
 
@@ -91,5 +102,8 @@ onBeforeUnmount(() => clearInterval(timer))
 .qr { width: 280px; height: 280px; background: #fff; padding: 16px; border-radius: 16px; }
 .qr :deep(svg) { width: 100%; height: 100%; }
 .url { font-size: 28px; margin-bottom: 16px; }
+.info-title { margin-top: 48px; }
+.info { margin: 0; padding-left: 32px; display: grid; gap: 8px; color: var(--muted); }
+.info strong { color: var(--text); }
 .pin { font-size: 72px; font-weight: 700; letter-spacing: 12px; }
 </style>

@@ -13,12 +13,11 @@ El backend en FastAPI es el único componente que habla con Windows: los cliente
 
 | Versión | Contenido | Estado |
 |---|---|---|
-| **v0.0** | Prueba de concepto: foco, atajo global y envío de teclas ([spikes/](spikes/)) | ⏳ En curso |
-| v0.1 | Launcher Vue 3 navegable sin mouse | Base creada |
-| v0.2 | Registro de aplicaciones, Edge con perfil dedicado, atajo global | Base creada |
-| v0.3 | Control remoto web con QR, PIN y token | Base creada |
-| v0.4 | MPV + Jellyfin | Esqueleto |
-| v1.0 | Inicio automático, recuperación ante errores, pruebas de 4 h | Pendiente |
+| v0.0 | Prueba técnica: ventanas, foco, Ctrl + Alt + H, teclas y volumen ([spikes/](spikes/)) | ✅ 24/24 (faltan 3 comprobaciones manuales) |
+| **v0.1** | Launcher en el televisor: kiosco, 11 apps en Edge `--app`, atajo, volumen y configuración de Windows | ⏳ Código hecho; faltan las pruebas con el televisor ([estado](docs/architecture.md)) |
+| v0.2 | Control remoto: web con QR, PIN y token, y app Android (`nexus-tv-android`) | Web: base creada · Android: 0.1.0 |
+| v0.3 | MPV + Jellyfin | Esqueleto |
+| v1.0 | Recuperación ante errores, pruebas de 4 h | Pendiente |
 
 ## Estructura
 
@@ -48,12 +47,11 @@ pip install -r backend\requirements-dev.txt
 cd frontend; npm install; cd ..
 ```
 
-### 1. Empezar por la v0.0
+### 1. Prueba técnica (v0.0)
 
 ```powershell
-python spikes\01_edge_kiosk.py
-python spikes\02_global_hotkey.py "Bloc de notas"
-python spikes\03_remote_key.py
+cd frontend; npm run build; cd ..
+python spikes\05_windows_tech_test.py --manual 60
 python spikes\04_cpu_monitor.py
 ```
 
@@ -70,16 +68,20 @@ cd frontend; npm run dev
 ```
 
 - Control remoto: en el launcher, **Configuración → Mostrar código QR y PIN** y escanéalo con el celular (misma Wi-Fi).
-- Volver al launcher desde cualquier app: **Ctrl + Alt + Inicio**.
+- Volver al launcher desde cualquier app: **Ctrl + Alt + H**.
 
 ### 3. Modo TV
 
 ```powershell
 cd frontend; npm run build; cd ..
-.\scripts\start.ps1          # backend + launcher en Edge kiosco
-.\scripts\stop.ps1
-.\scripts\install-autostart.ps1   # arrancar al iniciar sesión
+.\scripts\check-windows.ps1        # checklist de Windows (solo lee)
+.\scripts\start.ps1                # backend + launcher en Edge kiosco
+python spikes\06_e2e_v01.py         # prueba de punta a punta (con NEXUS TV en marcha)
+.\scripts\stop.ps1                 # cierra Edge con WM_CLOSE y el backend
+.\scripts\install-autostart.ps1    # arrancar al iniciar sesión
 ```
+
+Las apps se configuran en `config/config.json` (`applications`): para quitar una, pon `"enabled": false`.
 
 ### Tests
 

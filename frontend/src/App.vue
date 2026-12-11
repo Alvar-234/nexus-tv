@@ -2,10 +2,11 @@
 import { onBeforeUnmount, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import NavigationBar from './components/NavigationBar.vue'
+import VolumeOsd from './components/VolumeOsd.vue'
 import { listenGamepad } from './modules/gamepad/gamepad'
 import { activate, move } from './modules/navigation/focusManager'
 import { listenKeyboard } from './modules/navigation/keyboard'
-import type { Action } from './services/api'
+import { api, type Action } from './services/api'
 import { connectLauncherSocket } from './services/websocket'
 import { useSystemStore } from './stores/system'
 
@@ -32,8 +33,13 @@ function handleAction(action: Action) {
     case 'home':
       router.push({ name: 'home' })
       break
+    case 'vol_up':
+    case 'vol_down':
+      // El volumen es el del sistema: lo ajusta el backend (decisión D5).
+      api.input(action).catch((e) => console.error(e))
+      break
     default:
-      break // play_pause y volumen se gestionan en el backend
+      break // play_pause no hace nada en el launcher
   }
 }
 
@@ -57,10 +63,11 @@ onBeforeUnmount(() => cleanups.forEach((fn) => fn()))
 
 <template>
   <div class="safe-area">
-    <NavigationBar :online="system.online" />
+    <NavigationBar :online="system.online" :volume="system.status?.volume ?? null" />
     <main class="content">
       <RouterView />
     </main>
+    <VolumeOsd :volume="system.status?.volume ?? null" />
   </div>
 </template>
 

@@ -1,4 +1,7 @@
-"""Control del reproductor MPV (v0.4). Los medios se identifican por ID."""
+"""Control del reproductor MPV (v0.3). Los medios se identifican por ID.
+
+El volumen no está aquí: es el del sistema, en /api/system/volume (decisión D5).
+"""
 
 from __future__ import annotations
 
@@ -7,7 +10,7 @@ import asyncio
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from ...core import Services
-from ...models.schemas import PlayRequest, SeekRequest, VolumeRequest
+from ...models.schemas import PlayRequest, SeekRequest
 from ...services.jellyfin_service import JellyfinNotConfigured
 from ..deps import get_services, require_token
 
@@ -43,13 +46,3 @@ async def seek(body: SeekRequest, services: Services = Depends(get_services)) ->
     await asyncio.to_thread(services.mpv.seek, body.seconds, body.relative)
     return {"ok": True}
 
-
-@router.post("/volume")
-async def volume(body: VolumeRequest, services: Services = Depends(get_services)) -> dict:
-    if body.level is not None:
-        await asyncio.to_thread(services.mpv.set_volume, body.level)
-    elif body.delta is not None:
-        await asyncio.to_thread(services.mpv.add_volume, body.delta)
-    else:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Indica level o delta")
-    return {"ok": True}

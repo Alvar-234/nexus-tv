@@ -13,6 +13,7 @@ from .services.input_manager import InputManager
 from .services.jellyfin_service import JellyfinService
 from .services.mpv_service import MpvService
 from .services.pairing_service import PairingService
+from .services.volume_service import VolumeService
 from .ws_manager import ConnectionManager
 
 
@@ -26,11 +27,14 @@ class Services:
     ws: ConnectionManager
     input: InputManager
     hotkey: HotkeyService
+    volume: VolumeService
 
     def status(self) -> dict:
         return {
             "type": "status",
             "active_app": self.apps.active_app_id,
+            "open_apps": self.apps.open_apps,
+            "volume": self.volume.try_get(),
             "player": {
                 "active": self.mpv.is_active,
                 "media_id": self.mpv.current_media_id,
@@ -43,6 +47,7 @@ def build_services() -> Services:
     s = config.settings
     ws = ConnectionManager()
     apps = AppManager(config)
+    volume = VolumeService()
     mpv = MpvService(**{k: v for k, v in s.mpv.items() if k in {"path", "ipc_pipe", "hwdec"}})
     jellyfin = JellyfinService(
         s.jellyfin.get("url", "http://localhost:8096"), s.jellyfin.get("api_key_env", "JELLYFIN_API_KEY")
@@ -56,13 +61,19 @@ def build_services() -> Services:
     async def to_launcher(action: Action) -> None:
         await ws.send_launcher({"type": "input", "action": action.value})
 
-    input_manager = InputManager(apps, mpv, to_launcher)
+    input_manager = InputManager(apps, mpv, volume, to_launcher)
     hotkey = HotkeyService(
         modifiers=s.hotkey.get("modifiers", ["ctrl", "alt"]),
-        key=s.hotkey.get("key", "home"),
+        key=s.hotkey.get("key", "h"),
         on_trigger=apps.go_home,
     )
-    return Services(config, apps, mpv, jellyfin, pairing, ws, input_manager, hotkey)
+    return Services(config, apps, mpv, jellyfin, pairing, ws, input_manager, hotkey, volume)
+
+
+def launcher_origins(config: AppConfig) -> set[str]:
+    """Orígenes del launcher: el propio backend y, en desarrollo, Vite."""
+    port = config.settings.server.get("port", 8000)
+    return {f"http://localhost:{port}", f"http://127.0.0.1:{port}", *config.settings.server.get("allowed_origins", [])}
 
 
 def setup_logging() -> None:

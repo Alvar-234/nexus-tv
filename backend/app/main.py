@@ -6,6 +6,9 @@ Ejecutar desde la raíz del repositorio:
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -16,10 +19,27 @@ from fastapi.staticfiles import StaticFiles
 from .api.routes import routers
 from .api.websocket import router as ws_router
 from .config import ROOT_DIR, get_config
-from .core import build_services, setup_logging
+from .core import Services, build_services, setup_logging
 
 REMOTE_DIR = ROOT_DIR / "remote" / "src"
 LAUNCHER_DIR = ROOT_DIR / "frontend" / "dist"
+STATUS_INTERVAL = 1.0
+log = logging.getLogger(__name__)
+
+
+async def watch_status(services: Services) -> None:
+    """Difunde el estado cuando cambia por fuera de la API: el atajo global,
+    una app cerrada con Alt+F4, el volumen cambiado desde Windows..."""
+    last: dict | None = None
+    while True:
+        try:
+            current = await asyncio.to_thread(services.status)
+            if current != last:
+                last = current
+                await services.ws.broadcast(current)
+        except Exception:
+            log.exception("Error al vigilar el estado")
+        await asyncio.sleep(STATUS_INTERVAL)
 
 
 @asynccontextmanager
@@ -28,14 +48,19 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     services = build_services()
     app.state.services = services
     services.hotkey.start()
+    watcher = asyncio.create_task(watch_status(services))
     try:
         yield
     finally:
+        watcher.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await watcher
         services.hotkey.stop()
         services.mpv.stop()
+        services.volume.close()
 
 
-app = FastAPI(title="NEXUS TV", version="0.0.1", lifespan=lifespan)
+app = FastAPI(title="NEXUS TV", version="0.1.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,

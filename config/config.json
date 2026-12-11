@@ -7,7 +7,7 @@
       "url": "https://www.youtube.com",
       "browser": "edge",
       "mode": "app",
-      "icon": "icons/youtube.png",
+      "color": "#FF0033",
       "enabled": true
     },
     {
@@ -16,8 +16,8 @@
       "type": "streaming",
       "url": "https://www.netflix.com",
       "browser": "edge",
-      "mode": "kiosk",
-      "icon": "icons/netflix.png",
+      "mode": "app",
+      "color": "#E50914",
       "enabled": true
     },
     {
@@ -26,8 +26,8 @@
       "type": "streaming",
       "url": "https://www.crunchyroll.com",
       "browser": "edge",
-      "mode": "kiosk",
-      "icon": "icons/crunchyroll.png",
+      "mode": "app",
+      "color": "#F47521",
       "enabled": true
     },
     {
@@ -36,9 +36,9 @@
       "type": "streaming",
       "url": "https://www.primevideo.com",
       "browser": "edge",
-      "mode": "kiosk",
-      "icon": "icons/primevideo.png",
-      "enabled": false
+      "mode": "app",
+      "color": "#1A98FF",
+      "enabled": true
     },
     {
       "id": "disneyplus",
@@ -46,24 +46,91 @@
       "type": "streaming",
       "url": "https://www.disneyplus.com",
       "browser": "edge",
-      "mode": "kiosk",
-      "icon": "icons/disneyplus.png",
-      "enabled": false
+      "mode": "app",
+      "color": "#113CCF",
+      "enabled": true
+    },
+    {
+      "id": "hbomax",
+      "name": "HBO Max",
+      "type": "streaming",
+      "url": "https://play.hbomax.com",
+      "browser": "edge",
+      "mode": "app",
+      "color": "#5822B4",
+      "enabled": true
+    },
+    {
+      "id": "appletv",
+      "name": "Apple TV+",
+      "type": "streaming",
+      "url": "https://tv.apple.com",
+      "browser": "edge",
+      "mode": "app",
+      "color": "#3A3A3C",
+      "enabled": true
+    },
+    {
+      "id": "plutotv",
+      "name": "Pluto TV",
+      "type": "streaming",
+      "url": "https://pluto.tv",
+      "browser": "edge",
+      "mode": "app",
+      "color": "#2E2E8F",
+      "enabled": true
+    },
+    {
+      "id": "twitch",
+      "name": "Twitch",
+      "type": "web",
+      "url": "https://www.twitch.tv",
+      "browser": "edge",
+      "mode": "app",
+      "color": "#9146FF",
+      "enabled": true
+    },
+    {
+      "id": "spotify",
+      "name": "Spotify",
+      "type": "music",
+      "url": "https://open.spotify.com",
+      "browser": "edge",
+      "mode": "app",
+      "color": "#1DB954",
+      "enabled": true
+    },
+    {
+      "id": "ytmusic",
+      "name": "YouTube Music",
+      "type": "music",
+      "url": "https://music.youtube.com",
+      "browser": "edge",
+      "mode": "app",
+      "color": "#C4302B",
+      "enabled": true
     }
   ],
   "settings": {
     "server": {
       "host": "0.0.0.0",
       "port": 8000,
-      "allowed_origins": ["http://localhost:5173", "http://localhost:8000"]
+      "allowed_origins": [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173"
+      ]
     },
     "edge": {
       "path": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
-      "user_data_dir": "C:\\nexus-tv\\edge-profile"
+      "user_data_dir": "C:\\nexus-tv\\edge-profile",
+      "launcher_user_data_dir": "C:\\nexus-tv\\launcher-profile"
     },
     "hotkey": {
-      "modifiers": ["ctrl", "alt"],
-      "key": "home"
+      "modifiers": [
+        "ctrl",
+        "alt"
+      ],
+      "key": "h"
     },
     "pairing": {
       "pin_ttl_seconds": 120,
@@ -80,7 +147,10 @@
       "api_key_env": "JELLYFIN_API_KEY"
     },
     "ui": {
-      "resolution": [1920, 1080],
+      "resolution": [
+        1920,
+        1080
+      ],
       "safe_area_percent": 5
     }
   }

@@ -11,6 +11,7 @@ $Root = Split-Path -Parent $PSScriptRoot
 $Config = Get-Content (Join-Path $Root 'config\config.json') -Raw | ConvertFrom-Json
 $Port = $Config.settings.server.port
 $Edge = $Config.settings.edge.path
+$LauncherProfile = $Config.settings.edge.launcher_user_data_dir
 $PidFile = Join-Path $Root 'data\nexus.pids'
 
 $Python = Join-Path $Root '.venv\Scripts\python.exe'
@@ -39,8 +40,8 @@ do {
   try { Invoke-RestMethod "http://127.0.0.1:$Port/api/status" | Out-Null; $ready = $true } catch { $ready = $false }
 } until ($ready -or (Get-Date) -gt $deadline)
 
-$launcher = Start-Process -FilePath $Edge -ArgumentList '--kiosk', $LauncherUrl, '--edge-kiosk-type=fullscreen', '--user-data-dir=C:\nexus-tv\launcher-profile' -PassThru
-$ids += $launcher.Id
+# Edge se cierra con stop.ps1 (WM_CLOSE); su PID no se guarda.
+Start-Process -FilePath $Edge -ArgumentList '--kiosk', $LauncherUrl, '--edge-kiosk-type=fullscreen', "--user-data-dir=$LauncherProfile", '--no-first-run', '--no-default-browser-check' | Out-Null
 
 $ids | Set-Content $PidFile
 Write-Host "NEXUS TV iniciado (backend :$Port, launcher $LauncherUrl)"

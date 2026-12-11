@@ -1,7 +1,7 @@
 """Atajo global para volver al launcher (sección 7.2).
 
 Registra la combinación con RegisterHotKey en un hilo propio que mantiene el
-bucle de mensajes de Windows. Por defecto: Ctrl + Alt + Inicio.
+bucle de mensajes de Windows. Por defecto: Ctrl + Alt + H (validado en spikes/05).
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ IS_WINDOWS = sys.platform == "win32"
 MOD = {"alt": 0x0001, "ctrl": 0x0002, "shift": 0x0004, "win": 0x0008}
 MOD_NOREPEAT = 0x4000
 VK_BY_NAME = {"home": 0x24, "end": 0x23, "f12": 0x7B, "escape": 0x1B}
+VK_BY_NAME |= {chr(c).lower(): c for c in range(ord("A"), ord("Z") + 1)}  # letras: VK = ASCII en mayúscula
 WM_HOTKEY = 0x0312
 WM_QUIT = 0x0012
 HOTKEY_ID = 1

@@ -6,24 +6,47 @@ import { useSystemStore } from '../stores/system'
 
 const system = useSystemStore()
 
-onMounted(() => nextTick(() => focusFirst('home-apps')))
-watch(
-  () => system.applications.length,
-  () => nextTick(() => focusFirst('home-apps')),
-)
+const rows = [
+  { id: 'streaming', title: 'Películas y series', apps: () => system.streaming },
+  { id: 'video', title: 'Videos y directos', apps: () => system.video },
+  { id: 'music', title: 'Música', apps: () => system.music },
+]
+
+const focusStart = () => nextTick(() => focusFirst(system.openApps.length ? 'home-open' : 'home-streaming'))
+onMounted(focusStart)
+watch(() => system.applications.length, focusStart)
 </script>
 
 <template>
-  <section>
-    <h1>Hola 👋</h1>
-
-    <h2>Aplicaciones</h2>
+  <section class="home">
     <p v-if="system.error" class="error">{{ system.error }}</p>
-    <div class="row" data-row="home-apps">
-      <AppCard v-for="app in system.applications" :key="app.id" :app="app" @open="system.launch" />
-    </div>
 
-    <h2>Continuar viendo</h2>
-    <p class="muted">La biblioteca de Jellyfin llega en la v0.4.</p>
+    <template v-if="system.openApps.length">
+      <h2>Seguir viendo</h2>
+      <div class="row" data-row="home-open">
+        <AppCard v-for="app in system.openApps" :key="app.id" :app="app" open @open="system.launch" />
+      </div>
+    </template>
+
+    <template v-for="row in rows" :key="row.id">
+      <template v-if="row.apps().length">
+        <h2>{{ row.title }}</h2>
+        <div class="row" :data-row="`home-${row.id}`">
+          <AppCard
+            v-for="app in row.apps()"
+            :key="app.id"
+            :app="app"
+            :open="system.status?.open_apps?.includes(app.id)"
+            :loading="system.launching === app.id"
+            @open="system.launch"
+          />
+        </div>
+      </template>
+    </template>
   </section>
 </template>
+
+<style scoped>
+.home { height: 100%; overflow-y: auto; scrollbar-width: none; padding-bottom: 48px; }
+h2 { margin-top: 8px; }
+</style>
