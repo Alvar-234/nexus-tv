@@ -54,11 +54,15 @@ else { Add-Check 'W8' 'Notificaciones' 'REVISAR' 'Configuración > Sistema > Not
 
 Add-Check 'W9' 'Windows Update' 'MANUAL' 'Horas activas que cubran el horario de uso'
 
-# W10 Firewall: puerto 8000 solo en red privada
+# W10 Firewall y red: puerto 8000 solo en red privada, y la Wi-Fi de casa como privada
+$route = Get-NetRoute -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue | Sort-Object RouteMetric | Select-Object -First 1
+$net = if ($route) { Get-NetConnectionProfile -InterfaceIndex $route.InterfaceIndex -ErrorAction SilentlyContinue }
+if ($net -and "$($net.NetworkCategory)" -eq 'Private') { Add-Check 'W10' 'Red privada' 'OK' "'$($net.Name)' es privada" }
+elseif ($net) { Add-Check 'W10' 'Red privada' 'FALLA' "'$($net.Name)' es $($net.NetworkCategory): el celular no podrá conectarse. Ejecuta scripts\configure-network.ps1 como administrador" }
 $rule = Get-NetFirewallRule -DisplayName 'NEXUS TV' -ErrorAction SilentlyContinue
 if ($rule -and "$($rule.Profile)" -eq 'Private' -and "$($rule.Enabled)" -eq 'True') { Add-Check 'W10' 'Firewall' 'OK' 'Regla NEXUS TV, solo perfil privado' }
 elseif ($rule) { Add-Check 'W10' 'Firewall' 'FALLA' "La regla existe con perfil $($rule.Profile); debe ser solo Private" }
-else { Add-Check 'W10' 'Firewall' 'FALLA' 'Crea la regla (ver README, sección Seguridad)' }
+else { Add-Check 'W10' 'Firewall' 'FALLA' 'Ejecuta scripts\configure-network.ps1 como administrador' }
 
 $results | Format-Table -AutoSize -Wrap
 $failed = @($results | Where-Object Estado -eq 'FALLA').Count

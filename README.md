@@ -104,8 +104,10 @@ cd frontend; npm run build   # incluye la comprobación de tipos
 - `subprocess` sin `shell=True` y nada se ejecuta como administrador.
 - Las contraseñas de streaming viven en el perfil dedicado de Edge; la clave de Jellyfin, en la variable de entorno `JELLYFIN_API_KEY`.
 
-Regla de firewall sugerida (como administrador, una sola vez):
+Para que el celular se conecte, la Wi-Fi de casa debe estar marcada como **privada** y debe existir la regla de firewall. Una sola vez, en PowerShell **como administrador** y desde la carpeta del proyecto:
 
 ```powershell
-New-NetFirewallRule -DisplayName "NEXUS TV" -Direction Inbound -Protocol TCP -LocalPort 8000 -Profile Private -Action Allow
+.\scripts\configure-network.ps1
 ```
+
+Si la app dice "No se pudo conectar con el televisor", casi siempre es esto: en una red pública Windows bloquea las conexiones entrantes.
