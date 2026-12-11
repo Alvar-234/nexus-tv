@@ -12,6 +12,7 @@ import logging
 from collections.abc import Awaitable, Callable
 
 from ..models import Action
+from ..models.schemas import RemoteMessage
 from . import win32_input, window_service
 from .app_manager import AppManager
 from .mpv_service import MpvService
@@ -26,9 +27,13 @@ KEY_FOR_ACTION: dict[Action, str] = {
     Action.LEFT: "left",
     Action.RIGHT: "right",
     Action.SELECT: "enter",
-    Action.BACK: "escape",
-    Action.PLAY_PAUSE: "space",
+    # Atrás = página anterior del navegador; reproducir/pausar = tecla multimedia, que
+    # funciona aunque el foco no esté en el video (decisión D13).
+    Action.BACK: "browser_back",
+    Action.PLAY_PAUSE: "media_play_pause",
 }
+
+POINTER_SPEED = 1.5  # px de pantalla por px del touchpad del celular
 
 LauncherSink = Callable[[Action], Awaitable[None]]
 
@@ -62,4 +67,38 @@ class InputManager:
             return "launcher"
 
         win32_input.press_key(KEY_FOR_ACTION[action])
+        return "external"
+
+    async def handle_message(self, msg: RemoteMessage) -> str:
+        """Mensaje del control remoto: una acción o, en la app en primer plano, puntero y texto."""
+        if msg.action is not None:
+            return await self.handle(msg.action)
+        return await asyncio.to_thread(self._app_input, msg)
+
+    def _app_input(self, msg: RemoteMessage) -> str:
+        # Puntero y texto solo van a una app de NEXUS TV en primer plano: nunca al
+        # escritorio, a otra aplicación ni a un cuadro de Windows.
+        hwnd = self._apps.active_hwnd
+        rect = window_service.window_rect(hwnd) if hwnd else None
+        if rect is None:
+            return "ignored"
+        left, top, right, bottom = rect
+        if msg.pointer is not None:
+            x, y = win32_input.cursor_pos()
+            if not (left <= x < right and top <= y < bottom):
+                x, y = (left + right) // 2, (top + bottom) // 2  # entra por el centro de la app
+            x = min(max(x + round(msg.pointer.dx * POINTER_SPEED), left), right - 1)
+            y = min(max(y + round(msg.pointer.dy * POINTER_SPEED), top), bottom - 1)
+            win32_input.set_cursor(x, y)
+        elif msg.click is not None:
+            x, y = win32_input.cursor_pos()
+            if not (left <= x < right and top <= y < bottom):
+                return "ignored"
+            win32_input.click()
+        elif msg.scroll is not None:
+            win32_input.scroll(msg.scroll)
+        elif msg.text is not None:
+            win32_input.type_text(msg.text)
+        elif msg.key is not None:
+            win32_input.press_key(msg.key)
         return "external"

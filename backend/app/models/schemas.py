@@ -1,6 +1,8 @@
+from __future__ import annotations
+
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .actions import Action
 
@@ -47,6 +49,39 @@ class AppConfig(BaseModel):
 
 class InputRequest(BaseModel):
     action: Action
+
+
+class Pointer(BaseModel):
+    dx: int = Field(ge=-400, le=400)
+    dy: int = Field(ge=-400, le=400)
+
+
+class RemoteMessage(BaseModel):
+    """Un mensaje del control remoto: exactamente uno de estos campos (decisión D13).
+
+    - action: una de las diez acciones normalizadas.
+    - pointer / click / scroll: modo touchpad, solo dentro de la app en primer plano.
+    - text / key: escribir (p. ej. para buscar), solo en la app en primer plano.
+      El texto se escribe como caracteres, sin modificadores: no puede disparar atajos.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    action: Action | None = None
+    pointer: Pointer | None = None
+    click: Literal["left"] | None = None
+    scroll: int | None = Field(default=None, ge=-10, le=10)
+    text: str | None = Field(default=None, min_length=1, max_length=64)
+    key: Literal["backspace"] | None = None
+
+    @model_validator(mode="after")
+    def exactly_one(self) -> RemoteMessage:
+        given = [name for name in type(self).model_fields if getattr(self, name) is not None]
+        if len(given) != 1:
+            raise ValueError("Envía exactamente un campo")
+        if self.text is not None and not self.text.isprintable():
+            raise ValueError("Solo texto imprimible")
+        return self
 
 
 class PairingRequest(BaseModel):

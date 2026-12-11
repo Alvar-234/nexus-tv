@@ -37,6 +37,20 @@ Decisiones de diseño: [architecture.md](architecture.md), secciones 11, 12 y 14
 `up`, `down`, `left`, `right`, `select`, `back`, `home`, `play_pause`, `vol_up`, `vol_down`.
 Cualquier otro valor se rechaza con `422`. `vol_up` y `vol_down` van siempre al volumen del sistema (pasos de 2).
 
+### Puntero y texto (apps web)
+
+`POST /api/input` y el WebSocket aceptan, además de `{action}`, exactamente uno de estos campos:
+
+| Mensaje | Efecto |
+|---|---|
+| `{"pointer": {"dx": 12, "dy": -4}}` | Mueve el puntero (cada valor entre −400 y 400); no sale de la ventana de la app |
+| `{"click": "left"}` | Clic donde está el puntero, solo si está dentro de la app |
+| `{"scroll": -2}` | Rueda del ratón (−10 a 10; negativo baja) |
+| `{"text": "lofi"}` | Escribe texto imprimible (1–64 caracteres) sin modificadores |
+| `{"key": "backspace"}` | Borra un carácter |
+
+Solo funcionan con una app de NEXUS TV en primer plano; si no, responden `{"target": "ignored"}`. Lo escrito no se guarda en los registros.
+
 ### Entradas aceptadas
 
 La API recibe solo IDs y valores de listas cerradas: IDs de aplicaciones registradas en `config.json` (`^[a-z0-9_-]{1,32}$`, otro → `404`), acciones normalizadas e IDs de Jellyfin. Nunca rutas de archivo, URLs, argumentos ni teclas arbitrarias.

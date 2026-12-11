@@ -154,6 +154,13 @@ def focus(hwnd: int) -> str | None:
     return None
 
 
+def window_rect(hwnd: int) -> tuple[int, int, int, int] | None:
+    """(izquierda, arriba, derecha, abajo) de la ventana en coordenadas de pantalla."""
+    if not is_window(hwnd):
+        return None
+    return win32gui.GetWindowRect(hwnd)
+
+
 def minimize(hwnd: int) -> None:
     if is_window(hwnd):
         win32gui.ShowWindow(hwnd, win32con.SW_MINIMIZE)

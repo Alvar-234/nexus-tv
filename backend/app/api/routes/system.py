@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 
 from ...core import Services
 from ...models import Action
-from ...models.schemas import InputRequest, VolumeRequest
+from ...models.schemas import RemoteMessage, VolumeRequest
 from ...services.pairing_service import Session
 from ...services.volume_service import VolumeUnavailable
 from ..deps import get_services, require_token
@@ -60,13 +60,19 @@ async def set_volume(
 
 @router.post("/input")
 async def send_input(
-    body: InputRequest,
+    body: RemoteMessage,
     services: Services = Depends(get_services),
     session: Session | None = Depends(require_token),
 ) -> dict:
-    target = await services.input.handle(body.action)
-    remote_log.info("%s -> %s desde %s", body.action.value, target, session.device_name if session else "local")
-    return {"action": body.action.value, "target": target}
+    """Acción normalizada o, en la app en primer plano, puntero, clic, scroll, texto o borrar."""
+    target = await services.input.handle_message(body)
+    who = session.device_name if session else "local"
+    if body.action is not None:
+        remote_log.info("%s -> %s desde %s", body.action.value, target, who)
+        return {"action": body.action.value, "target": target}
+    if body.text is not None:
+        remote_log.info("texto (%d caracteres) -> %s desde %s", len(body.text), target, who)
+    return {"target": target}
 
 
 @router.get("/settings", dependencies=[Depends(require_token)])

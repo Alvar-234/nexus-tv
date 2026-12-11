@@ -46,6 +46,7 @@ def test_comando_modo_app_con_perfil_de_streaming():
         "--user-data-dir=C:\\perfil",
         "--no-first-run",
         "--no-default-browser-check",
+        "--enable-spatial-navigation",
         "--app=https://www.youtube.com",
         "--start-maximized",
     ]

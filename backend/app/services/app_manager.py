@@ -54,6 +54,9 @@ class AppManager:
         if self._profile:
             cmd.append(f"--user-data-dir={self._profile}")
         cmd += ["--no-first-run", "--no-default-browser-check"]
+        # Navegación espacial de Chromium: las flechas saltan entre enlaces y botones,
+        # como en un televisor (decisión D13). Vale para todo el perfil de streaming.
+        cmd.append("--enable-spatial-navigation")
         if app.mode == "app":
             cmd += [f"--app={app.url}", "--start-maximized"]
         else:  # external: ventana normal, para depuración
@@ -68,6 +71,12 @@ class AppManager:
         for dead in set(self._hwnds) - alive:
             self._hwnds.pop(dead, None)
         return [a.id for a in self.applications if a.id in alive]
+
+    @property
+    def active_hwnd(self) -> int:
+        """Ventana de la app de NEXUS TV que está en primer plano, o 0."""
+        fg = self._win.foreground_root()
+        return fg if fg and fg in self._hwnds.values() else 0
 
     @property
     def active_app_id(self) -> str | None:

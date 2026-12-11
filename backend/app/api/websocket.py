@@ -10,7 +10,7 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect, status
 from pydantic import ValidationError
 
 from ..core import Services
-from ..models.schemas import InputRequest
+from ..models.schemas import RemoteMessage
 from .deps import LOOPBACK, launcher_origin_ok
 
 router = APIRouter()
@@ -48,12 +48,15 @@ async def remote_ws(ws: WebSocket, token: str | None = None) -> None:
         while True:
             raw = await ws.receive_text()
             try:
-                msg = InputRequest.model_validate_json(raw)
+                msg = RemoteMessage.model_validate_json(raw)
             except ValidationError:
-                continue  # solo se aceptan acciones normalizadas
-            target = await services.input.handle(msg.action)
-            remote_log.info("%s -> %s desde %s (ws)", msg.action.value, target, session.device_name)
-            await services.ws.broadcast(services.status())
+                continue  # solo se aceptan los mensajes de RemoteMessage
+            target = await services.input.handle_message(msg)
+            if msg.action is not None:
+                remote_log.info("%s -> %s desde %s (ws)", msg.action.value, target, session.device_name)
+                await services.ws.broadcast(services.status())
+            elif msg.text is not None:  # no se registra lo que se escribe
+                remote_log.info("texto (%d caracteres) -> %s desde %s", len(msg.text), target, session.device_name)
     except WebSocketDisconnect:
         pass
     finally:

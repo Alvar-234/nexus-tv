@@ -177,6 +177,7 @@ Todas las entradas llegan a un solo Input Manager en el backend, que decide si l
 
 - Vive solo en el backend (backend/app/services/input_manager.py). El frontend solo traduce teclas locales a eventos y los envía.
 - Normaliza teclado, mando y celular en un conjunto fijo de acciones: up, down, left, right, select, back, home, play_pause, vol_up, vol_down.
+- Para las apps web, el control remoto también envía puntero, clic, scroll, texto (hasta 64 caracteres imprimibles, sin modificadores) y borrar (decisión D13). Solo se aplican a la app de NEXUS TV en primer plano; el puntero no sale de su ventana y lo escrito no se registra.
 - Cuando una aplicación externa tiene el foco, inyecta la tecla equivalente con SendInput de Win32. Verificado: Edge `--app` recibe flechas, Enter, Esc y Espacio.
 - vol_up y vol_down no se inyectan como teclas multimedia: van al servicio de volumen (sección 7.3).
 - Windows no permite inyectar teclas en ventanas que se ejecutan como administrador; ninguna aplicación se lanza elevada.
@@ -415,6 +416,7 @@ Pendiente: cerrar ese cuadro y repetir la prueba. Ya avisa si en primer plano ha
 | D9 | Jellyfin como biblioteca; no habrá escáner propio. | Metadatos, carátulas y progreso sin código propio; dos fuentes duplicarían IDs y lógica. | Si Jellyfin resultara demasiado pesado, se reemplaza completo, nunca en paralelo. |
 | D10 | La configuración de Windows entra en la v0.1. | Suspensión, HDMI y avisos afectan a todas las pruebas en el televisor. | Checklist W1–W10 con criterio de comprobación (sección 8.1). |
 | D11 | Catálogo de smart TV en Edge `--app`; YouTube en su web normal, no en `youtube.com/tv`. | La interfaz de TV solo carga haciéndose pasar por un televisor; en las pruebas Google redirigió a la web de escritorio de forma intermitente. | Dentro de YouTube se navega con las teclas que inyecta el Input Manager. Un modo puntero en el control remoto queda en la lista de ideas (sección 20). |
+| D13 | Controlar las apps web desde el celular: navegación espacial de Chromium, touchpad y texto. | Las webs de escritorio (YouTube, Netflix, Crunchyroll...) no se manejan con flechas como una TV: las flechas desplazan la página. | Edge se abre con `--enable-spatial-navigation` (las flechas saltan entre enlaces y botones). El control remoto añade puntero, clic, scroll, texto y borrar, solo dentro de la app de NEXUS TV en primer plano y con el puntero confinado a su ventana. Atrás = página anterior; reproducir/pausar = tecla multimedia. Validado en Edge real (spikes, 11-dic-2026). |
 | D12 | El backend vigila el estado cada segundo y lo difunde solo si cambia. | El atajo global, Alt + F4 o el volumen de Windows cambian el estado sin pasar por la API. | El launcher y el celular ven siempre la app en pantalla, las apps abiertas y el volumen. |
 
 ## 15. Plan de desarrollo
