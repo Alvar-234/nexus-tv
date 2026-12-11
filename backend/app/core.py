@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from dataclasses import dataclass
 
 from .config import LOG_DIR, get_config
@@ -76,6 +77,17 @@ def launcher_origins(config: AppConfig) -> set[str]:
     return {f"http://localhost:{port}", f"http://127.0.0.1:{port}", *config.settings.server.get("allowed_origins", [])}
 
 
+_TOKEN = re.compile(r"(token=)[^&\s\"']+")
+
+
+def _redact_tokens(record: logging.LogRecord) -> bool:
+    """Borra el token de /ws/remote?token=... antes de escribir el registro."""
+    record.msg = _TOKEN.sub(r"\1***", str(record.msg))
+    if record.args:
+        record.args = tuple(_TOKEN.sub(r"\1***", a) if isinstance(a, str) else a for a in record.args)
+    return True
+
+
 def setup_logging() -> None:
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(
@@ -86,6 +98,12 @@ def setup_logging() -> None:
             logging.FileHandler(LOG_DIR / "backend.log", encoding="utf-8"),
         ],
     )
+    # Registro de cada petición HTTP (quién llamó y con qué resultado), sin tokens.
+    access = logging.FileHandler(LOG_DIR / "access.log", encoding="utf-8")
+    access.setFormatter(logging.Formatter("%(asctime)s %(message)s"))
+    access.addFilter(_redact_tokens)
+    logging.getLogger("uvicorn.access").addHandler(access)
+
     remote = logging.getLogger("nexus.remote")
     handler = logging.FileHandler(LOG_DIR / "remote.log", encoding="utf-8")
     handler.setFormatter(logging.Formatter("%(asctime)s %(message)s"))
